@@ -20,6 +20,16 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if ('serviceWorker' in navigator) {
+    // When an updated service worker takes over a page the old one was serving,
+    // reload once so the page runs the new code instead of the stale copy.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloadingForUpdate = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || reloadingForUpdate) return;
+        reloadingForUpdate = true;
+        window.location.reload();
+    });
+
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
             .then((registration) => {

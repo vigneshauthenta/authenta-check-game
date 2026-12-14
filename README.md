@@ -54,12 +54,12 @@ authenta-check/
    A drag shorter than `SWIPE_THRESHOLD` (90px) snaps back without answering.
 4. The correct answer comes from the image's folder: `images/real/…` → REAL, `images/ai/…` → AI.
 5. The round ends one of two ways:
-   - **All 10 classified in time:** the clock stops and the end screen compares **You** (correct ÷ 10, plus the time taken) with **AI** (Authenta's accuracy, set in `index.html` → `#authentaScore`, currently 95%) and shows who won.
+   - **All 10 classified in time:** the clock stops and the end screen compares **You** (correct ÷ 10, plus the time taken) with **AI** (Authenta's fixed 95%) and shows who won.
    - **Time runs out first:** the heading says **Failed! Try again**. There's no score, just how far you got (e.g. 4/10) and a prompt to finish all 10 next time.
 
    Either way, the next round uses the next set.
 
-Authenta's accuracy is edited directly in `index.html` (`#authentaScore`); the game reads it from there. Other tunables are at the top of `assets/js/app.js`: `ROUND_SECONDS`, `IMAGES_PER_ROUND`, `FEEDBACK_MS` and `SWIPE_THRESHOLD`. If you change `ROUND_SECONDS`, update the "Play - 1 min" label and the start-screen text in `index.html` too.
+Tunables are at the top of `assets/js/app.js`: `AUTHENTA_ACCURACY` (95), `ROUND_SECONDS`, `IMAGES_PER_ROUND`, `FEEDBACK_MS` and `SWIPE_THRESHOLD`. If you change `ROUND_SECONDS`, update the "Play - 1 min" label and the start-screen text in `index.html` too.
 6. `sw.js` caches the app shell plus every image listed in `content/*.json`. Once caching finishes it messages the page, and `pwa.js` shows the install toast.
 
 ## Running locally
@@ -81,10 +81,9 @@ python -m http.server 8000
    ```
    Empty `images/real` and `images/ai` first when replacing the whole set, so no stale files are left behind.
 2. Run `python tools/generate-image-sets.py`. It rebuilds `content/image-sets.json` (rounds of 3 real + 7 AI) and the `content/real-images.json` / `content/ai-images.json` lists used for offline caching.
-3. Bump `CACHE_NAME` in `sw.js` (e.g. `authenta-check-v16` → `v17`) so installed clients pick up the change.
 
 **Update the showcase collage** — add files to `images/showcase/`, then run `python tools/rename-showcase.py` and `python tools/generate-showcase-list.py` (or edit `content/showcase-images.json` by hand to control order).
 
 The Python tools need [Pillow](https://pypi.org/project/pillow/) for image processing (`pip install pillow`). They resolve paths relative to the repo root, so they can be run from any directory.
 
-> Whenever you change any file the service worker caches, bump `CACHE_NAME` in `sw.js` — otherwise installed PWAs keep serving the old version.
+> The service worker is network-first: online visitors (including the installed app) always get the latest files, and the cache is only used offline. There's no need to bump `CACHE_NAME` for normal updates; change it only to wipe everyone's offline cache.

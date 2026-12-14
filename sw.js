@@ -1,4 +1,4 @@
-const CACHE_NAME = 'authenta-check-v16';
+const CACHE_NAME = 'authenta-check-v17';
 
 // Get all images dynamically during install
 const urlsToCache = [
@@ -128,49 +128,32 @@ self.addEventListener('fetch', event => {
         return;
     }
 
+    // Network-first: online users always get the latest files (and the cache is refreshed);
+    // the cache is only used when offline. So code and image updates show up without
+    // having to bump CACHE_NAME.
     event.respondWith(
-        caches.match(event.request)
-            .then(response => {
-                // If the request is in the cache, return it.
-                if (response) {
-                    return response;
+        // 'no-cache' revalidates with the server so the browser's HTTP cache can't serve a stale copy
+        fetch(event.request, { cache: 'no-cache' })
+            .then(networkResponse => {
+                if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+                    const responseToCache = networkResponse.clone();
+                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
                 }
-
-                // If the request is not in the cache, try to fetch it from the network.
-                return fetch(event.request).then(
-                    networkResponse => {
-                        // Check if we received a valid response
-                        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-                            return networkResponse;
-                        }
-
-                        // Clone the response before caching it
-                        const responseToCache = networkResponse.clone();
-
-                        // Cache the response for future use
-                        caches.open(CACHE_NAME)
-                            .then(cache => {
-                                // Only cache GET requests
-                                if (event.request.method === 'GET') {
-                                    cache.put(event.request, responseToCache);
-                                }
-                            });
-
-                        return networkResponse;
-                    }
-                ).catch(() => {
-                    // Network failed, return a fallback if available
-                    // For images, you could return a placeholder
+                return networkResponse;
+            })
+            .catch(() =>
+                caches.match(event.request).then(cached => {
+                    if (cached) return cached;
+                    // Offline and not cached
                     if (event.request.destination === 'image') {
                         return new Response('', { status: 204 });
                     }
-                    // For other requests, let them fail
-                    return new Response('Offline', { 
-                        status: 503, 
-                        statusText: 'Service Unavailable' 
+                    return new Response('Offline', {
+                        status: 503,
+                        statusText: 'Service Unavailable'
                     });
-                });
-            })
+                })
+            )
     );
 });
 
