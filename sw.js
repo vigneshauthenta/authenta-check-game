@@ -1,26 +1,27 @@
-const CACHE_NAME = 'authenta-check-v7';
+const CACHE_NAME = 'authenta-check-v8';
 
 // Get all images dynamically during install
 const urlsToCache = [
     './',
     './index.html',
-    './script.js',
-    './style.css',
-    './public/tw-fallback.css',
+    './assets/js/app.js',
+    './assets/js/pwa.js',
+    './assets/css/style.css',
+    './assets/css/tw-fallback.css',
     './manifest.json',
-    './set-1-images.json',
-    './set-2-images.json',
-    './showcase-images.json',
-    './image-sets.json',
-    './public/favicon.png',
-    './public/logo.png'
+    './content/real-images.json',
+    './content/ai-images.json',
+    './content/showcase-images.json',
+    './content/image-sets.json',
+    './assets/icons/favicon.png',
+    './assets/icons/logo.png'
 ];
 
 async function preloadImages() {
     const imageSets = [
-        'showcase-images.json',
-        'set-1-images.json',
-        'set-2-images.json'
+        'content/showcase-images.json',
+        'content/real-images.json',
+        'content/ai-images.json'
     ];
     
     const allImages = [];

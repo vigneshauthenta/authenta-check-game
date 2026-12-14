@@ -1,8 +1,10 @@
 import os
 import json
 
-# 1. Rename files in set-1
-folder = './showcase'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# 1. Rename files in images/showcase
+folder = os.path.join(ROOT, 'images', 'showcase')
 files = sorted(os.listdir(folder))
 name_map = {}
 
@@ -20,7 +22,7 @@ with open('authenta-data.json', 'r') as f:
 
 def update_path(path):
     # Only update if path contains set-1 and old filename
-    if folder in path:
+    if 'showcase' in path:
         for old, new in name_map.items():
             if old in path:
                 return path.replace(old, new)

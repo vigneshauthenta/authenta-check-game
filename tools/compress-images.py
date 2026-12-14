@@ -1,8 +1,10 @@
 import os
 from PIL import Image
 
-input_folder = 'showcase'  # Change to your folder
-output_folder = 'showcase-compressed'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+input_folder = os.path.join(ROOT, 'images', 'showcase')  # Change to your folder
+output_folder = os.path.join(ROOT, 'images', 'showcase-compressed')
 os.makedirs(output_folder, exist_ok=True)
 
 for filename in os.listdir(input_folder):

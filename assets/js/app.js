@@ -41,7 +41,7 @@ class AuthentaGame {
 
     async loadImageSets() {
         try {
-            const response = await fetch('image-sets.json');
+            const response = await fetch('content/image-sets.json');
             if (!response.ok) throw new Error('Failed to load image sets');
 
             const data = await response.json();
@@ -104,7 +104,7 @@ class AuthentaGame {
     preloadImages() {
         this.images.forEach(imageData => {
             const img = new Image();
-            img.src = imageData.path; // Path now includes data/ prefix
+            img.src = imageData.path;
         });
     }
 
@@ -194,11 +194,11 @@ class AuthentaGame {
         this.isAnimating = true;
 
         const currentImage = this.images[this.currentImageIndex];
-        // Determine correct label based on set-1 (real) or set-2 (fake)
+        // Determine correct label from the image folder (images/real or images/ai)
         let correctLabel;
-        if (currentImage.path.startsWith('set-1/')) {
+        if (currentImage.path.startsWith('images/real/')) {
             correctLabel = 'real';
-        } else if (currentImage.path.startsWith('set-2/')) {
+        } else if (currentImage.path.startsWith('images/ai/')) {
             correctLabel = 'ai';
         } else {
             correctLabel = currentImage.type; // fallback
@@ -290,7 +290,7 @@ class AuthentaGame {
 
     async loadShowcaseImages() {
         try {
-            const response = await fetch('showcase-images.json');
+            const response = await fetch('content/showcase-images.json');
             if (!response.ok) throw new Error('Failed to load showcase images');
 
 

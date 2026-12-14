@@ -1,7 +1,8 @@
 import os
 from PIL import Image
-INPUT_DIR = "./set-2"        #Src dir folder
-OUTPUT_DIR = "./set-2-cropped"      #Dest dir folder
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INPUT_DIR = os.path.join(ROOT, "images", "ai")            #Src dir folder
+OUTPUT_DIR = os.path.join(ROOT, "images", "ai-cropped")   #Dest dir folder
 # Watermark crop ratios (safe defaults for Gemini)
 CROP_RIGHT_RATIO = 0.12   # 12% from right
 CROP_BOTTOM_RATIO = 0.08  # 8% from bottom

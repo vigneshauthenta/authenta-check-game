@@ -1,0 +1,319 @@
+{
+  "sets": [
+    {
+      "id": 1,
+      "images": [
+        {
+          "path": "images/real/image-1.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-10.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-11.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/ai/image-1.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-10.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-11.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-12.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-13.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-14.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-15.png",
+          "type": "ai"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "images": [
+        {
+          "path": "images/real/image-12.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-13.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-14.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/ai/image-16.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-17.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-18.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-19.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-2.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-20.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-21.png",
+          "type": "ai"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "images": [
+        {
+          "path": "images/real/image-15.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-4.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-5.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/ai/image-22.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-23.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-24.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-25.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-26.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-27.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-28.png",
+          "type": "ai"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "images": [
+        {
+          "path": "images/real/image-18.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-19.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-2.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/ai/image-29.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-3.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-30.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-31.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-32.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-33.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-34.png",
+          "type": "ai"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "images": [
+        {
+          "path": "images/real/image-20.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-26.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-27.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/ai/image-35.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-36.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-37.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-38.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-39.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-4.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-40.png",
+          "type": "ai"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "images": [
+        {
+          "path": "images/real/image-7.png",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-24.png",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-25.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/ai/image-41.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-42.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-43.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-44.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-45.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-46.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-47.png",
+          "type": "ai"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "images": [
+        {
+          "path": "images/real/image-8.png",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-3.jpg",
+          "type": "real"
+        },
+        {
+          "path": "images/real/image-9.png",
+          "type": "real"
+        },
+        {
+          "path": "images/ai/image-54.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-55.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-56.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-57.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-58.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-59.png",
+          "type": "ai"
+        },
+        {
+          "path": "images/ai/image-6.png",
+          "type": "ai"
+        }
+      ]
+    }
+  ]
+}
