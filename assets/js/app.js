@@ -1,34 +1,32 @@
 // Swipe fight: You vs AI.
-// Timed round — classify as many images as possible before the clock runs out.
+// Each round is a 10-image test with a 1 minute limit. Your accuracy is put against Authenta's;
+// if the clock runs out first, you're scored on the images you got through.
 // Swipe right / tap REAL / → key = real, swipe left / tap AI / ← key = AI-generated.
 
 const AUTHENTA_ACCURACY = 92;          // % shown as the AI's score on the end screen
-const TIMER_OPTIONS = [15, 30];    // seconds, must match the buttons in index.html
-const DEFAULT_TIMER = 30;
+const ROUND_SECONDS = 60;              // time limit for a round
+const IMAGES_PER_ROUND = 10;           // images in a round (one set from content/image-sets.json)
 const FEEDBACK_MS = 450;               // how long the correct/wrong flash stays before the next card
 const SWIPE_THRESHOLD = 90;            // px of horizontal drag needed to count as a swipe
 
 class AuthentaGame {
     constructor() {
         this.imageSets = [];
-        this.queue = [];               // images waiting to be shown this round
+        this.images = [];              // this round's images, in play order
         this.currentImage = null;
         this.currentCard = null;
-        this.currentSetIndex = 0;      // set the next round starts from
-        this.lastShownSetIndex = 0;    // set of the most recent card shown
-        this.nextSetToQueue = 0;       // set that will be appended when the queue runs low
+        this.currentSetIndex = 0;      // set the next round uses
         this.score = 0;
         this.answered = 0;
         this.isRunning = false;
         this.isAnimating = false;
-        this.timerSeconds = this.loadTimerSetting();
+        this.startTime = 0;
         this.deadline = 0;
         this.timerFrame = null;
 
         this.initializeElements();
         if (this.startBtn) this.startBtn.disabled = true;
         this.setupEventListeners();
-        this.renderTimerSetting();
         this.loadImageSets();
         this.loadShowcaseImages();
     }
@@ -38,15 +36,13 @@ class AuthentaGame {
         this.gameScreen = document.getElementById('gameScreen');
         this.endScreen = document.getElementById('endScreen');
         this.startBtn = document.getElementById('startBtn');
-        this.startBtnSeconds = document.getElementById('startBtnSeconds');
-        this.timerOptions = document.querySelectorAll('.timer-option');
         this.playAgainBtn = document.getElementById('playAgainBtn');
         this.homeBtn = document.getElementById('homeBtn');
         this.imageContainer = document.getElementById('imageContainer');
         this.timerBar = document.getElementById('timerBar');
         this.timerDisplay = document.getElementById('timerDisplay');
         this.timeLeftEl = document.getElementById('timeLeft');
-        this.liveScore = document.getElementById('liveScore');
+        this.totalImagesEl = document.getElementById('totalImages');
         this.answeredCount = document.getElementById('answeredCount');
         this.finalScore = document.getElementById('finalScore');
         this.scorePercentage = document.getElementById('scorePercentage');
@@ -70,44 +66,11 @@ class AuthentaGame {
         this.realBtn.addEventListener('click', () => this.classifyImage('real'));
         this.aiBtn.addEventListener('click', () => this.classifyImage('ai'));
 
-        this.timerOptions.forEach(option => {
-            option.addEventListener('click', () => {
-                this.timerSeconds = parseInt(option.dataset.seconds);
-                this.saveTimerSetting();
-                this.renderTimerSetting();
-            });
-        });
-
         document.addEventListener('keydown', (e) => {
             if (!this.isRunning) return;
             if (e.key === 'ArrowRight') this.classifyImage('real');
             if (e.key === 'ArrowLeft') this.classifyImage('ai');
         });
-    }
-
-    // ---------- Timer setting ----------
-
-    loadTimerSetting() {
-        try {
-            const saved = parseInt(localStorage.getItem('timerSeconds'));
-            if (TIMER_OPTIONS.includes(saved)) return saved;
-        } catch (e) { }
-        return DEFAULT_TIMER;
-    }
-
-    saveTimerSetting() {
-        try {
-            localStorage.setItem('timerSeconds', this.timerSeconds.toString());
-        } catch (e) { }
-    }
-
-    renderTimerSetting() {
-        this.timerOptions.forEach(option => {
-            const selected = parseInt(option.dataset.seconds) === this.timerSeconds;
-            option.classList.toggle('selected', selected);
-            option.setAttribute('aria-checked', selected ? 'true' : 'false');
-        });
-        if (this.startBtnSeconds) this.startBtnSeconds.textContent = this.timerSeconds;
     }
 
     // ---------- Images ----------
@@ -132,24 +95,6 @@ class AuthentaGame {
         }
     }
 
-    // Append the next set (shuffled) to the queue, cycling through all sets
-    queueNextSet() {
-        const setIndex = this.nextSetToQueue;
-        const set = this.imageSets[setIndex];
-        this.nextSetToQueue = (setIndex + 1) % this.imageSets.length;
-        if (set) this.queue.push(...this.shuffleArray(set.images).map(image => ({ ...image, setIndex })));
-    }
-
-    nextImage() {
-        if (this.queue.length === 0) this.queueNextSet();
-        const image = this.queue.shift();
-        if (image) this.lastShownSetIndex = image.setIndex;
-        // Warm the cache for the next couple of cards
-        if (this.queue.length < 3) this.queueNextSet();
-        this.queue.slice(0, 2).forEach(next => { new Image().src = next.path; });
-        return image;
-    }
-
     shuffleArray(array) {
         const shuffled = [...array];
         for (let i = shuffled.length - 1; i > 0; i--) {
@@ -167,11 +112,13 @@ class AuthentaGame {
             return;
         }
 
+        // This round's test: the current set, shuffled
+        const set = this.imageSets[this.currentSetIndex] || this.imageSets[0];
+        this.images = this.shuffleArray(set.images).slice(0, IMAGES_PER_ROUND);
+        this.images.forEach(image => { new Image().src = image.path; });
+
         this.score = 0;
         this.answered = 0;
-        this.queue = [];
-        this.lastShownSetIndex = this.currentSetIndex;
-        this.nextSetToQueue = this.currentSetIndex;
         this.isAnimating = false;
         this.isRunning = true;
         document.body.classList.add('playing');
@@ -188,10 +135,11 @@ class AuthentaGame {
 
     startTimer() {
         this.stopTimer();
-        this.deadline = performance.now() + this.timerSeconds * 1000;
+        this.startTime = performance.now();
+        this.deadline = this.startTime + ROUND_SECONDS * 1000;
         const tick = () => {
             const remaining = Math.max(0, this.deadline - performance.now());
-            const fraction = remaining / (this.timerSeconds * 1000);
+            const fraction = remaining / (ROUND_SECONDS * 1000);
             if (this.timerBar) this.timerBar.style.width = `${fraction * 100}%`;
             if (this.timeLeftEl) this.timeLeftEl.textContent = Math.ceil(remaining / 1000);
             const low = remaining <= 5000;
@@ -199,7 +147,7 @@ class AuthentaGame {
             if (this.timerBar) this.timerBar.classList.toggle('low', low);
 
             if (remaining <= 0) {
-                this.endGame();
+                this.endGame(false);
                 return;
             }
             this.timerFrame = requestAnimationFrame(tick);
@@ -213,7 +161,7 @@ class AuthentaGame {
     }
 
     showNextCard() {
-        this.currentImage = this.nextImage();
+        this.currentImage = this.images[this.answered];
         if (!this.currentImage || !this.imageContainer) return;
 
         this.currentCard = this.createImageCard(this.currentImage.path);
@@ -324,10 +272,16 @@ class AuthentaGame {
         this.flyOut(this.currentCard, classification === 'real' ? 1 : -1);
         this.showFeedback(isCorrect);
 
+        // Finishing the last image stops the clock right away
+        const finished = this.answered >= this.images.length;
+        if (finished) this.stopTimer();
+
         setTimeout(() => {
             this.hideFeedback();
             this.isAnimating = false;
-            if (this.isRunning) this.showNextCard();
+            if (!this.isRunning) return;
+            if (finished) this.endGame(true);
+            else this.showNextCard();
         }, FEEDBACK_MS);
     }
 
@@ -340,8 +294,8 @@ class AuthentaGame {
     }
 
     updateHud() {
-        if (this.liveScore) this.liveScore.textContent = this.score;
         if (this.answeredCount) this.answeredCount.textContent = this.answered;
+        if (this.totalImagesEl) this.totalImagesEl.textContent = this.images.length;
     }
 
     showFeedback(isCorrect) {
@@ -356,33 +310,43 @@ class AuthentaGame {
         this.feedbackIndicator.style.display = 'none';
     }
 
-    endGame() {
+    // completed = all images classified before the time ran out
+    endGame(completed) {
+        if (!this.isRunning) return;
         this.isRunning = false;
         document.body.classList.remove('playing');
         this.stopTimer();
 
         if (this.gameScreen) this.gameScreen.classList.add('hidden');
         if (this.endScreen) this.endScreen.classList.remove('hidden');
-
-        const percentage = this.answered > 0 ? Math.round((this.score / this.answered) * 100) : 0;
-
-        if (this.finalScore) this.finalScore.textContent = `${this.score} of ${this.answered} correct`;
-        if (this.scorePercentage) this.scorePercentage.textContent = `${percentage}%`;
         if (this.authentaScore) this.authentaScore.textContent = `${AUTHENTA_ACCURACY}%`;
-        if (this.verdictText) {
-            if (this.answered === 0) this.verdictText.textContent = "Time's up! No swipes this round";
-            else if (percentage > AUTHENTA_ACCURACY) this.verdictText.textContent = 'You beat the AI!';
+
+        const total = this.images.length;
+        // Accuracy is based on the images answered, so running out of time isn't held against you
+        const percentage = this.answered > 0 ? Math.round((this.score / this.answered) * 100) : 0;
+        this.scorePercentage.textContent = `${percentage}%`;
+
+        if (completed) {
+            const seconds = ((performance.now() - this.startTime) / 1000).toFixed(1);
+            this.finalScore.textContent = `${this.score} of ${total} correct · ${seconds}s`;
+            if (percentage > AUTHENTA_ACCURACY) this.verdictText.textContent = 'You beat the AI!';
             else if (percentage === AUTHENTA_ACCURACY) this.verdictText.textContent = "It's a tie!";
             else this.verdictText.textContent = 'AI wins this round!';
+        } else {
+            this.finalScore.textContent = `${this.score} of ${this.answered} correct · ${this.answered}/${total} done`;
+            if (this.answered === 0) this.verdictText.textContent = 'Ready when you are! Give it a go';
+            else if (percentage >= AUTHENTA_ACCURACY) this.verdictText.textContent = 'Sharp eyes! Finish all 10 next time';
+            else if (percentage >= 50) this.verdictText.textContent = 'Nice effort! So close — try again';
+            else this.verdictText.textContent = 'Good try! Have another go';
         }
 
         this.moveToNextSet();
     }
 
-    // Start the next round from the first set this round didn't reach
+    // Next round uses the next set, cycling through all of them
     moveToNextSet() {
         if (this.imageSets && this.imageSets.length > 0) {
-            this.currentSetIndex = (this.lastShownSetIndex + 1) % this.imageSets.length;
+            this.currentSetIndex = (this.currentSetIndex + 1) % this.imageSets.length;
         } else {
             this.currentSetIndex = 0;
         }

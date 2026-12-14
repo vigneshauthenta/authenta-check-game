@@ -1,18 +1,12 @@
 /* ---------- Swipe fight: start screen ---------- */
 
-.fight-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.9rem;
-  border-radius: 9999px;
-  background: rgba(97, 0, 255, 0.08);
-  border: 1px solid rgba(97, 0, 255, 0.25);
-  color: #4400aa;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.game-title {
+  font-size: clamp(2.25rem, 7vw, 4.5rem);
+  line-height: 1.1;
+}
+
+.game-title .nowrap {
+  white-space: nowrap;
 }
 
 .vs-text {
@@ -23,47 +17,6 @@
 .text-real { color: #16a34a; }
 .text-ai { color: #dc2626; }
 
-.timer-setting {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem;
-  border-radius: 9999px;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-}
-
-.timer-setting-label {
-  padding: 0 0.6rem;
-  color: #4b5563;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.timer-option {
-  min-width: 3.5rem;
-  min-height: 2.5rem;
-  padding: 0.4rem 0.9rem;
-  border: none;
-  border-radius: 9999px;
-  background: transparent;
-  color: #374151;
-  font-weight: 700;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.timer-option:hover {
-  background: #e5e7eb;
-}
-
-.timer-option.selected {
-  background: #6100ff;
-  color: #fff;
-}
-
-.timer-option:focus-visible,
 .swipe-btn:focus-visible {
   outline: 3px solid rgba(97, 0, 255, 0.5);
   outline-offset: 2px;
@@ -98,9 +51,10 @@
   color: #9ca3af;
 }
 
-.hud-score .fa-check {
-  color: #16a34a;
+.hud-score .fa-images {
+  color: #6100ff;
 }
+
 
 .hud-timer {
   display: inline-flex;
@@ -285,6 +239,21 @@
 
 #endScreen {
   padding: 2rem 1rem;
+}
+
+#endScreen .text-6xl {
+  font-size: clamp(2.5rem, 12vw, 3.75rem);
+}
+
+@media (max-width: 480px) {
+  #endScreen .p-8 {
+    padding: 1.5rem 0.75rem;
+  }
+
+  #endScreen .px-4 {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
 }
 
 /* Ensure start screen is properly centered */

@@ -1,6 +1,6 @@
 # Authenta Check
 
-**Swipe fight: You vs AI** — a small offline-capable web game (PWA) that tests whether players can tell **real photos** from **AI-generated images**. It's a timed round (15s or 30s, 30s by default): swipe right for REAL, left for AI, and classify as many images as you can before the clock runs out. Your accuracy is then put against Authenta's 92%.
+**Swipe fight: You vs AI** — a small offline-capable web game (PWA) that tests whether players can tell **real photos** from **AI-generated images**. Each round is a **10-image test with a 1 minute limit**: swipe right for REAL, left for AI. Your accuracy is put against Authenta's 92%. If time runs out first, you're scored on the images you got through, with an encouraging message.
 
 It is a plain static site — no build step, no framework. Tailwind and Font Awesome are loaded from CDNs, with `tw-fallback.css` covering the basics when offline.
 
@@ -18,7 +18,7 @@ authenta-check/
 │   │   ├── style.css       # Custom styles (splash, showcase grid, buttons, feedback overlay)
 │   │   └── tw-fallback.css # Minimal Tailwind-style utilities used when the CDN is unreachable
 │   ├── js/
-│   │   ├── app.js          # Game logic (AuthentaGame class): timer, swipe handling, image queue, scoring
+│   │   ├── app.js          # Game logic (AuthentaGame class): 1 minute timer, swipe handling, scoring
 │   │   └── pwa.js          # Splash timing, service worker registration, "Install app" toast
 │   └── icons/              # Logo, favicon and brand images
 │
@@ -45,17 +45,21 @@ authenta-check/
 
 ## How it works
 
-1. `index.html` shows a splash screen, then the start screen with the showcase collage (`content/showcase-images.json`), the **timer setting** (15s or 30s, saved in `localStorage` as `timerSeconds`) and the **Play - 30s** button. The number on the button follows the chosen timer.
-2. Pressing Play starts the countdown. `assets/js/app.js` loads `content/image-sets.json`, starts from the current set (`localStorage` → `currentSetIndex`), shuffles it, and keeps queuing the next sets until time runs out.
+1. `index.html` shows a splash screen, then the start screen with the showcase collage (`content/showcase-images.json`), the **Swipe Fight: You vs AI** title and the **Play - 1 min** button.
+2. Pressing Play starts the 1 minute countdown. `assets/js/app.js` takes the current set from `content/image-sets.json` (`localStorage` → `currentSetIndex`), which is 3 real + 7 AI images, and shuffles it. That's the 10-image test.
 3. Each image is a swipeable card:
    - **Swipe right** / tap **REAL** / press **→** = real
    - **Swipe left** / tap **AI** / press **←** = AI-generated
 
    A drag shorter than `SWIPE_THRESHOLD` (90px) snaps back without answering.
 4. The correct answer comes from the image's folder: `images/real/…` → REAL, `images/ai/…` → AI.
-5. When the timer hits 0, the end screen compares **You** (correct ÷ answered) with **AI** (`AUTHENTA_ACCURACY`, 92%) and shows who won. The next round starts from the set after the last one shown.
+5. The round ends one of two ways:
+   - **All 10 classified in time:** the clock stops and the end screen compares **You** (correct ÷ 10, plus the time taken) with **AI** (`AUTHENTA_ACCURACY`, 92%) and shows who won.
+   - **Time runs out first:** you're scored on the images you answered (e.g. 3 of 4 correct · 4/10 done), with an encouraging message instead of a fail.
 
-Tunables are at the top of `assets/js/app.js`: `AUTHENTA_ACCURACY`, `TIMER_OPTIONS`, `DEFAULT_TIMER`, `FEEDBACK_MS` and `SWIPE_THRESHOLD`. If you change `TIMER_OPTIONS`, change the `.timer-option` buttons in `index.html` to match.
+   Either way, the next round uses the next set.
+
+Tunables are at the top of `assets/js/app.js`: `AUTHENTA_ACCURACY`, `ROUND_SECONDS`, `IMAGES_PER_ROUND`, `FEEDBACK_MS` and `SWIPE_THRESHOLD`. If you change `ROUND_SECONDS`, update the "Play - 1 min" label and the start-screen text in `index.html` too.
 6. `sw.js` caches the app shell plus every image listed in `content/*.json`. Once caching finishes it messages the page, and `pwa.js` shows the install toast.
 
 ## Running locally
@@ -77,7 +81,7 @@ python -m http.server 8000
    ```
    Empty `images/real` and `images/ai` first when replacing the whole set, so no stale files are left behind.
 2. Run `python tools/generate-image-sets.py`. It rebuilds `content/image-sets.json` (rounds of 3 real + 7 AI) and the `content/real-images.json` / `content/ai-images.json` lists used for offline caching.
-3. Bump `CACHE_NAME` in `sw.js` (e.g. `authenta-check-v11` → `v12`) so installed clients pick up the change.
+3. Bump `CACHE_NAME` in `sw.js` (e.g. `authenta-check-v13` → `v14`) so installed clients pick up the change.
 
 **Update the showcase collage** — add files to `images/showcase/`, then run `python tools/rename-showcase.py` and `python tools/generate-showcase-list.py` (or edit `content/showcase-images.json` by hand to control order).
 
