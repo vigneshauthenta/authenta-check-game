@@ -3,7 +3,7 @@
 // against Authenta; if the clock runs out first, the test is not completed.
 // Swipe right / tap REAL / → key = real, swipe left / tap AI / ← key = AI-generated.
 
-const AUTHENTA_ACCURACY = 92;          // % shown as the AI's score on the end screen
+const DEFAULT_AUTHENTA_ACCURACY = 95;  // fallback if #authentaScore in index.html has no number
 const ROUND_SECONDS = 60;              // time limit for a round
 const IMAGES_PER_ROUND = 10;           // images in a round (one set from content/image-sets.json)
 const FEEDBACK_MS = 450;               // how long the correct/wrong flash stays before the next card
@@ -319,7 +319,8 @@ class AuthentaGame {
 
         if (this.gameScreen) this.gameScreen.classList.add('hidden');
         if (this.endScreen) this.endScreen.classList.remove('hidden');
-        if (this.authentaScore) this.authentaScore.textContent = `${AUTHENTA_ACCURACY}%`;
+        // Authenta's accuracy is whatever index.html shows in #authentaScore
+        const aiAccuracy = parseInt(this.authentaScore && this.authentaScore.textContent) || DEFAULT_AUTHENTA_ACCURACY;
 
         const total = this.images.length;
 
@@ -329,8 +330,8 @@ class AuthentaGame {
             this.scorePercentage.textContent = `${percentage}%`;
             this.scorePercentage.classList.remove('score-incomplete');
             this.finalScore.textContent = `${this.score} of ${total} correct · ${seconds}s`;
-            if (percentage > AUTHENTA_ACCURACY) this.verdictText.textContent = 'You beat the AI!';
-            else if (percentage === AUTHENTA_ACCURACY) this.verdictText.textContent = "It's a tie!";
+            if (percentage > aiAccuracy) this.verdictText.textContent = 'You beat the AI!';
+            else if (percentage === aiAccuracy) this.verdictText.textContent = "It's a tie!";
             else this.verdictText.textContent = 'AI wins this round!';
         } else {
             // Not finished in time: no score, just how far they got

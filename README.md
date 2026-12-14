@@ -1,6 +1,6 @@
 # Authenta Check
 
-**Swipe fight: You vs AI** — a small offline-capable web game (PWA) that tests whether players can tell **real photos** from **AI-generated images**. Each round is a **10-image test with a 1 minute limit**: swipe right for REAL, left for AI. Finish all 10 in time and your accuracy is put against Authenta's 92%. If time runs out first, the test is not completed and gets no score.
+**Swipe fight: You vs AI** — a small offline-capable web game (PWA) that tests whether players can tell **real photos** from **AI-generated images**. Each round is a **10-image test with a 1 minute limit**: swipe right for REAL, left for AI. Finish all 10 in time and your accuracy is put against Authenta's accuracy (95%). If time runs out first, the test is not completed and gets no score.
 
 It is a plain static site — no build step, no framework. Tailwind and Font Awesome are loaded from CDNs, with `tw-fallback.css` covering the basics when offline.
 
@@ -54,12 +54,12 @@ authenta-check/
    A drag shorter than `SWIPE_THRESHOLD` (90px) snaps back without answering.
 4. The correct answer comes from the image's folder: `images/real/…` → REAL, `images/ai/…` → AI.
 5. The round ends one of two ways:
-   - **All 10 classified in time:** the clock stops and the end screen compares **You** (correct ÷ 10, plus the time taken) with **AI** (`AUTHENTA_ACCURACY`, 92%) and shows who won.
+   - **All 10 classified in time:** the clock stops and the end screen compares **You** (correct ÷ 10, plus the time taken) with **AI** (Authenta's accuracy, set in `index.html` → `#authentaScore`, currently 95%) and shows who won.
    - **Time runs out first:** the heading says **Failed! Try again**. There's no score, just how far you got (e.g. 4/10) and a prompt to finish all 10 next time.
 
    Either way, the next round uses the next set.
 
-Tunables are at the top of `assets/js/app.js`: `AUTHENTA_ACCURACY`, `ROUND_SECONDS`, `IMAGES_PER_ROUND`, `FEEDBACK_MS` and `SWIPE_THRESHOLD`. If you change `ROUND_SECONDS`, update the "Play - 1 min" label and the start-screen text in `index.html` too.
+Authenta's accuracy is edited directly in `index.html` (`#authentaScore`); the game reads it from there. Other tunables are at the top of `assets/js/app.js`: `ROUND_SECONDS`, `IMAGES_PER_ROUND`, `FEEDBACK_MS` and `SWIPE_THRESHOLD`. If you change `ROUND_SECONDS`, update the "Play - 1 min" label and the start-screen text in `index.html` too.
 6. `sw.js` caches the app shell plus every image listed in `content/*.json`. Once caching finishes it messages the page, and `pwa.js` shows the install toast.
 
 ## Running locally
@@ -81,7 +81,7 @@ python -m http.server 8000
    ```
    Empty `images/real` and `images/ai` first when replacing the whole set, so no stale files are left behind.
 2. Run `python tools/generate-image-sets.py`. It rebuilds `content/image-sets.json` (rounds of 3 real + 7 AI) and the `content/real-images.json` / `content/ai-images.json` lists used for offline caching.
-3. Bump `CACHE_NAME` in `sw.js` (e.g. `authenta-check-v15` → `v16`) so installed clients pick up the change.
+3. Bump `CACHE_NAME` in `sw.js` (e.g. `authenta-check-v16` → `v17`) so installed clients pick up the change.
 
 **Update the showcase collage** — add files to `images/showcase/`, then run `python tools/rename-showcase.py` and `python tools/generate-showcase-list.py` (or edit `content/showcase-images.json` by hand to control order).
 
