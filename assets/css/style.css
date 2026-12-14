@@ -55,6 +55,10 @@
   color: #6100ff;
 }
 
+.score-incomplete {
+  color: #d97706 !important;
+}
+
 
 .hud-timer {
   display: inline-flex;

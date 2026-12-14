@@ -1,6 +1,6 @@
 // Swipe fight: You vs AI.
-// Each round is a 10-image test with a 1 minute limit. Your accuracy is put against Authenta's;
-// if the clock runs out first, you're scored on the images you got through.
+// Each round is a 10-image test with a 1 minute limit. Only a completed test gets a score
+// against Authenta; if the clock runs out first, the test is not completed.
 // Swipe right / tap REAL / → key = real, swipe left / tap AI / ← key = AI-generated.
 
 const AUTHENTA_ACCURACY = 92;          // % shown as the AI's score on the end screen
@@ -322,22 +322,22 @@ class AuthentaGame {
         if (this.authentaScore) this.authentaScore.textContent = `${AUTHENTA_ACCURACY}%`;
 
         const total = this.images.length;
-        // Accuracy is based on the images answered, so running out of time isn't held against you
-        const percentage = this.answered > 0 ? Math.round((this.score / this.answered) * 100) : 0;
-        this.scorePercentage.textContent = `${percentage}%`;
 
         if (completed) {
             const seconds = ((performance.now() - this.startTime) / 1000).toFixed(1);
+            const percentage = Math.round((this.score / total) * 100);
+            this.scorePercentage.textContent = `${percentage}%`;
+            this.scorePercentage.classList.remove('score-incomplete');
             this.finalScore.textContent = `${this.score} of ${total} correct · ${seconds}s`;
             if (percentage > AUTHENTA_ACCURACY) this.verdictText.textContent = 'You beat the AI!';
             else if (percentage === AUTHENTA_ACCURACY) this.verdictText.textContent = "It's a tie!";
             else this.verdictText.textContent = 'AI wins this round!';
         } else {
-            this.finalScore.textContent = `${this.score} of ${this.answered} correct · ${this.answered}/${total} done`;
-            if (this.answered === 0) this.verdictText.textContent = 'Ready when you are! Give it a go';
-            else if (percentage >= AUTHENTA_ACCURACY) this.verdictText.textContent = 'Sharp eyes! Finish all 10 next time';
-            else if (percentage >= 50) this.verdictText.textContent = 'Nice effort! So close — try again';
-            else this.verdictText.textContent = 'Good try! Have another go';
+            // Not finished in time: no score, just how far they got
+            this.scorePercentage.textContent = `${this.answered}/${total}`;
+            this.scorePercentage.classList.add('score-incomplete');
+            this.finalScore.textContent = 'Finish all 10 to get a score';
+            this.verdictText.textContent = 'Failed! Try again';
         }
 
         this.moveToNextSet();
