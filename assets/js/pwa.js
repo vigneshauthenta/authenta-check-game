@@ -35,6 +35,28 @@ let imagesReady = false;
 let totalExpectedImages = 0;
 const pwaToast = document.getElementById('pwaToast');
 const installBtn = document.getElementById('installPwa');
+const dismissBtn = document.getElementById('dismissPwa');
+
+function isInstallBarDismissed() {
+    try {
+        return sessionStorage.getItem('pwaBarDismissed') === '1';
+    } catch (e) {
+        return false;
+    }
+}
+
+function showInstallBar() {
+    if (pwaToast && !isInstallBarDismissed()) pwaToast.classList.add('show');
+}
+
+if (dismissBtn) {
+    dismissBtn.addEventListener('click', () => {
+        pwaToast.classList.remove('show');
+        try {
+            sessionStorage.setItem('pwaBarDismissed', '1');
+        } catch (e) { }
+    });
+}
 
 console.log('🎯 PWA Install: Initializing...');
 
@@ -126,7 +148,7 @@ if ('serviceWorker' in navigator) {
                 // If we already have the install prompt, show the toast now
                 if (deferredPrompt && pwaToast) {
                     console.log('🎉 PWA Install: Showing toast (caching complete + prompt available)');
-                    pwaToast.classList.add('show');
+                    showInstallBar();
                 } else {
                     console.log('⏳ PWA Install: Caching complete, waiting for install prompt...');
                 }
@@ -153,7 +175,7 @@ if ('serviceWorker' in navigator) {
                     imagesReady = true;
                     if (deferredPrompt && pwaToast) {
                         console.log('🎉 PWA Install: Showing toast (cache check passed)');
-                        pwaToast.classList.add('show');
+                        showInstallBar();
                     }
                 }
             }
@@ -173,7 +195,7 @@ window.addEventListener('beforeinstallprompt', async (e) => {
     // Only show toast if images are confirmed ready by service worker
     if (imagesReady && pwaToast) {
         console.log('🎉 PWA Install: Showing toast immediately (prompt + all images confirmed cached)');
-        pwaToast.classList.add('show');
+        showInstallBar();
     } else {
         console.log(`⏳ PWA Install: Install prompt available, but waiting for ALL images to finish caching (imagesReady: ${imagesReady})`);
         console.log(`📊 PWA Install: Expected ${totalExpectedImages} images, will wait for service worker confirmation`);

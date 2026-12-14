@@ -1,6 +1,6 @@
 # Authenta Check
 
-A small offline-capable web game (PWA) that tests whether players can tell **real photos** from **AI-generated images**. Each round shows 10 images (3 real, 7 AI); the player tags each one as REAL or AI and gets a score compared against Authenta's accuracy.
+**Swipe fight: You vs AI** — a small offline-capable web game (PWA) that tests whether players can tell **real photos** from **AI-generated images**. It's a timed round (15s or 30s, 30s by default): swipe right for REAL, left for AI, and classify as many images as you can before the clock runs out. Your accuracy is then put against Authenta's 92%.
 
 It is a plain static site — no build step, no framework. Tailwind and Font Awesome are loaded from CDNs, with `tw-fallback.css` covering the basics when offline.
 
@@ -18,7 +18,7 @@ authenta-check/
 │   │   ├── style.css       # Custom styles (splash, showcase grid, buttons, feedback overlay)
 │   │   └── tw-fallback.css # Minimal Tailwind-style utilities used when the CDN is unreachable
 │   ├── js/
-│   │   ├── app.js          # Game logic (AuthentaGame class): loads sets, runs rounds, scoring
+│   │   ├── app.js          # Game logic (AuthentaGame class): timer, swipe handling, image queue, scoring
 │   │   └── pwa.js          # Splash timing, service worker registration, "Install app" toast
 │   └── icons/              # Logo, favicon and brand images
 │
@@ -34,22 +34,29 @@ authenta-check/
 │   └── showcase-images.json# Ordered list of showcase images for the start screen
 │
 └── tools/                  # Python helpers for maintaining images/content (not served to users)
-    ├── generate-image-sets.py     # Rebuilds content/image-sets.json from images/real + images/ai
+    ├── generate-image-sets.py     # Rebuilds content/image-sets.json + real/ai image lists from images/real + images/ai
     ├── generate-showcase-list.py  # Rebuilds content/showcase-images.json from images/showcase
     ├── rename-showcase.py         # Renames showcase files to showcase-N.ext
-    ├── compress-images.py         # Resizes/compresses showcase images (→ images/showcase-compressed)
+    ├── compress-images.py         # Resizes (max 1024px), compresses and optionally renames images
     └── crop-watermark.py          # Crops the Gemini watermark off AI images (→ images/ai-cropped)
 ```
 
-`data/` is git-ignored and holds local source material (raw real/fake image dumps); it is not part of the app.
+`data/` is git-ignored and holds the original, uncompressed images (`data/real`, `data/fake`, plus older `data/old-*` batches). It is not served; the game uses the compressed copies in `images/`.
 
 ## How it works
 
-1. `index.html` shows a splash screen, then the start screen with the showcase collage (`content/showcase-images.json`).
-2. `assets/js/app.js` loads `content/image-sets.json`, picks the current set (stored in `localStorage` as `currentSetIndex`), shuffles it and plays the round.
-3. The correct answer comes from the image's folder: `images/real/…` → REAL, `images/ai/…` → AI.
-4. After each game the next set is selected, cycling through all sets.
-5. `sw.js` caches the app shell plus every image listed in `content/*.json`. Once caching finishes it messages the page, and `pwa.js` shows the install toast.
+1. `index.html` shows a splash screen, then the start screen with the showcase collage (`content/showcase-images.json`), the **timer setting** (15s or 30s, saved in `localStorage` as `timerSeconds`) and the **Play - 30s** button. The number on the button follows the chosen timer.
+2. Pressing Play starts the countdown. `assets/js/app.js` loads `content/image-sets.json`, starts from the current set (`localStorage` → `currentSetIndex`), shuffles it, and keeps queuing the next sets until time runs out.
+3. Each image is a swipeable card:
+   - **Swipe right** / tap **REAL** / press **→** = real
+   - **Swipe left** / tap **AI** / press **←** = AI-generated
+
+   A drag shorter than `SWIPE_THRESHOLD` (90px) snaps back without answering.
+4. The correct answer comes from the image's folder: `images/real/…` → REAL, `images/ai/…` → AI.
+5. When the timer hits 0, the end screen compares **You** (correct ÷ answered) with **AI** (`AUTHENTA_ACCURACY`, 92%) and shows who won. The next round starts from the set after the last one shown.
+
+Tunables are at the top of `assets/js/app.js`: `AUTHENTA_ACCURACY`, `TIMER_OPTIONS`, `DEFAULT_TIMER`, `FEEDBACK_MS` and `SWIPE_THRESHOLD`. If you change `TIMER_OPTIONS`, change the `.timer-option` buttons in `index.html` to match.
+6. `sw.js` caches the app shell plus every image listed in `content/*.json`. Once caching finishes it messages the page, and `pwa.js` shows the install toast.
 
 ## Running locally
 
@@ -62,11 +69,15 @@ python -m http.server 8000
 
 ## Common tasks
 
-**Add new images to the game**
-1. Drop real photos into `images/real/` and AI images into `images/ai/` named `image-N.ext`.
-2. Run `python tools/generate-image-sets.py` to regenerate `content/image-sets.json`.
-3. Add the new paths to `content/real-images.json` / `content/ai-images.json` so they are cached offline.
-4. Bump `CACHE_NAME` in `sw.js` (e.g. `authenta-check-v8` → `v9`) so installed clients pick up the change.
+**Replace / add game images** — originals live in the git-ignored `data/` folder (`data/real`, `data/fake`):
+1. Compress and copy them into the game folders. This resizes to a max of 1024px, re-saves JPEGs at quality 60, optimizes PNGs, fixes phone-photo rotation and renames to `image-N.ext`:
+   ```bash
+   python tools/compress-images.py data/real images/real --rename image
+   python tools/compress-images.py data/fake images/ai --rename image
+   ```
+   Empty `images/real` and `images/ai` first when replacing the whole set, so no stale files are left behind.
+2. Run `python tools/generate-image-sets.py`. It rebuilds `content/image-sets.json` (rounds of 3 real + 7 AI) and the `content/real-images.json` / `content/ai-images.json` lists used for offline caching.
+3. Bump `CACHE_NAME` in `sw.js` (e.g. `authenta-check-v11` → `v12`) so installed clients pick up the change.
 
 **Update the showcase collage** — add files to `images/showcase/`, then run `python tools/rename-showcase.py` and `python tools/generate-showcase-list.py` (or edit `content/showcase-images.json` by hand to control order).
 

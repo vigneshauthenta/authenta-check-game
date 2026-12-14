@@ -1,4 +1,4 @@
-const CACHE_NAME = 'authenta-check-v8';
+const CACHE_NAME = 'authenta-check-v11';
 
 // Get all images dynamically during install
 const urlsToCache = [

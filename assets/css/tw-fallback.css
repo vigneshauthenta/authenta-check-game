@@ -159,87 +159,77 @@ body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Ro
   pointer-events: none;
 }
 
-/* PWA Install Toast */
+/* PWA Install Bar — slim bar at the top of the page, in normal flow so it never covers content */
 .pwa-toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  color: #374151;
-  padding: 12px 16px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  z-index: 1000;
   display: none;
   align-items: center;
+  justify-content: center;
   gap: 12px;
+  width: 100%;
+  padding: 8px 16px;
+  background: #f5f0ff;
+  border-bottom: 1px solid rgba(97, 0, 255, 0.15);
+  color: #4b5563;
   font-size: 14px;
   font-weight: 500;
-  max-width: calc(100vw - 40px);
-  min-width: 280px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
 }
 
 .pwa-toast.show {
   display: flex;
-  animation: slideUp 0.3s ease-out;
+  animation: pwaBarIn 0.3s ease-out;
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+/* Hidden while a round is being played */
+body.playing .pwa-toast.show {
+  display: none;
+}
+
+@keyframes pwaBarIn {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .pwa-toast span {
-  flex: 1;
   min-width: 0;
-  color: #4b5563;
 }
 
-.pwa-toast button {
-  background: #4f46e5;
+.pwa-toast span i {
+  color: #6100ff;
+  margin-right: 6px;
+}
+
+.pwa-toast button#installPwa {
+  background: #6100ff;
   border: none;
   color: white;
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
   cursor: pointer;
   font-size: 13px;
-  font-weight: 500;
-  transition: all 0.2s ease;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
   white-space: nowrap;
 }
 
-.pwa-toast button:hover {
-  background: #4338ca;
-  transform: translateY(-1px);
-}
-
-.pwa-toast button:active {
-  transform: translateY(0);
+.pwa-toast button#installPwa:hover {
+  background: #4400aa;
 }
 
 .pwa-toast .close {
   background: none;
   border: none;
   color: #6b7280;
-  padding: 4px;
   border-radius: 6px;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .pwa-toast .close:hover {
@@ -247,42 +237,12 @@ body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Ro
   color: #374151;
 }
 
-/* Mobile responsive adjustments */
 @media (max-width: 480px) {
   .pwa-toast {
-    bottom: 16px;
-    left: 16px;
-    right: 16px;
-    transform: none;
-    max-width: none;
-    min-width: auto;
-    padding: 10px 14px;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
     font-size: 13px;
-    gap: 10px;
-    border-radius: 10px;
-  }
-  
-  .pwa-toast button {
-    padding: 6px 12px;
-    font-size: 12px;
-    border-radius: 6px;
-  }
-  
-  .pwa-toast .close {
-    width: 20px;
-    height: 20px;
-    font-size: 14px;
-  }
-  
-  @keyframes slideUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 }
 
